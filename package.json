@@ -102,6 +102,7 @@
   "scripts": {
     "build": "node dev/build_grammars.js",
     "test": "node dev/build_grammars.js --check && vscode-tmgrammar-test \"test/grammar/syntax_test_*\" && node test/test_symbols.js",
+    "corpus": "node dev/run_corpus.js",
     "package": "vsce package"
   },
   "devDependencies": {

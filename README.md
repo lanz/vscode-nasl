@@ -40,6 +40,8 @@ generated JSON along with the YAML.
 - `npm test` checks the JSON is up to date, then runs the grammar tests in
   `test/grammar/` (with [vscode-tmgrammar-test][tmtest], on VS Code's own
   TextMate engine) and the outline tests.
+- `npm run corpus -- <files or folders>` runs the grammars over real files and
+  reports any that leave a block, string or comment open.
 - `node dev/dump_tokens.js <file>` prints the scopes of every token.
 - `npm run package` builds the VSIX.
 
