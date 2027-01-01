@@ -1,0 +1,85 @@
+{
+  "Audit": {
+    "prefix": "check_type",
+    "description": "An audit file's outer block",
+    "body": [
+      "<check_type:\"${1|Unix,Windows,Database,Cisco,Juniper,Palo_Alto,FortiGate,VMware,amazon_aws,microsoft_azure,GCP|}\"${2: version:\"2\"}>",
+      "",
+      "$0",
+      "",
+      "</check_type>"
+    ]
+  },
+  "Group policy": {
+    "prefix": "group_policy",
+    "description": "A Windows group_policy block",
+    "body": [
+      "<group_policy:\"${1:name}\">",
+      "",
+      "$0",
+      "",
+      "</group_policy>"
+    ]
+  },
+  "Custom item": {
+    "prefix": "custom_item",
+    "body": [
+      "<custom_item>",
+      "  type        : ${1:CMD_EXEC}",
+      "  description : \"${2:What is checked}\"",
+      "  info        : \"${3:Why it matters}\"",
+      "  solution    : \"${4:How to fix it}\"",
+      "  reference   : \"${5:800-53|CM-6}\"",
+      "  see_also    : \"${6:https://}\"",
+      "  $0",
+      "</custom_item>"
+    ]
+  },
+  "Report": {
+    "prefix": "report",
+    "body": [
+      "<report type:\"${1|PASSED,FAILED,WARNING|}\">",
+      "  description : \"${2:What is checked}\"",
+      "  info        : \"${3:Why it matters}\"",
+      "  $0",
+      "</report>"
+    ]
+  },
+  "If / then / else": {
+    "prefix": "if",
+    "description": "A conditional check",
+    "body": [
+      "<if>",
+      "  <condition type:\"${1|AND,OR|}\">",
+      "    <custom_item>",
+      "      type        : ${2:CMD_EXEC}",
+      "      description : \"${3:What is checked}\"",
+      "      $0",
+      "    </custom_item>",
+      "  </condition>",
+      "",
+      "  <then>",
+      "    <report type:\"PASSED\">",
+      "      description : \"$3\"",
+      "    </report>",
+      "  </then>",
+      "",
+      "  <else>",
+      "    <report type:\"FAILED\">",
+      "      description : \"$3\"",
+      "    </report>",
+      "  </else>",
+      "</if>"
+    ]
+  },
+  "Item": {
+    "prefix": "item",
+    "description": "A built-in policy item",
+    "body": [
+      "<item>",
+      "  name  : \"${1:Minimum password length}\"",
+      "  value : ${2:[14..MAX]}",
+      "</item>"
+    ]
+  }
+}
