@@ -1,7 +1,7 @@
 {
   "name": "nasl",
   "displayName": "NASL",
-  "description": "Syntax highlighting for NASL, the Nessus Attack Scripting Language, and for Nessus compliance audit files.",
+  "description": "Syntax highlighting and outline for NASL, the Nessus Attack Scripting Language, and for Nessus compliance audit files.",
   "version": "2027.1.0",
   "publisher": "lanz",
   "license": "MIT",
@@ -26,6 +26,11 @@
     "nessus",
     "audit",
     "compliance"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onLanguage:nasl",
+    "onLanguage:tnsaudit"
   ],
   "contributes": {
     "languages": [
@@ -85,7 +90,7 @@
   },
   "scripts": {
     "build": "node dev/build_grammars.js",
-    "test": "node dev/build_grammars.js --check && vscode-tmgrammar-test \"test/grammar/syntax_test_*\"",
+    "test": "node dev/build_grammars.js --check && vscode-tmgrammar-test \"test/grammar/syntax_test_*\" && node test/test_symbols.js",
     "package": "vsce package"
   },
   "devDependencies": {
