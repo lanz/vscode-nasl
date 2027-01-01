@@ -1,0 +1,139 @@
+# SYNTAX TEST "source.tnsaudit" "TNS Audit grammar"
+#
+# This audit serves as an example.
+# <- comment.line.number-sign.tnsaudit punctuation.definition.comment.tnsaudit
+#<ui_metadata>
+#^^^^^^^^^^^^^ comment.line.number-sign.tnsaudit meta.tag.tnsaudit
+# ^^^^^^^^^^^ entity.name.tag.tnsaudit
+#<display_name>Example</display_name>
+#              ^^^^^^^ comment.line.number-sign.tnsaudit - meta.tag
+#</ui_metadata>
+
+<check_type:"Windows" version:"2">
+# <- meta.tag.tnsaudit punctuation.definition.tag.begin.tnsaudit
+#^^^^^^^^^^ entity.name.tag.tnsaudit
+#          ^ punctuation.separator.key-value.tnsaudit
+#           ^^^^^^^^^ string.quoted.double.tnsaudit
+#                     ^^^^^^^ entity.other.attribute-name.tnsaudit
+#                            ^ punctuation.separator.key-value.tnsaudit
+#                             ^^^ string.quoted.double.tnsaudit
+#                                ^ punctuation.definition.tag.end.tnsaudit
+<group_policy: "AD CS SAN Misconfiguration">
+#^^^^^^^^^^^ entity.name.tag.tnsaudit
+#              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ string.quoted.double.tnsaudit
+
+<if>
+#^^ meta.tag.tnsaudit entity.name.tag.tnsaudit
+  <condition type:"and">
+#  ^^^^^^^^^ entity.name.tag.tnsaudit
+#            ^^^^ entity.other.attribute-name.tnsaudit
+    <custom_item>
+      type        : REGISTRY_SETTING
+#     ^^^^ support.type.property-name.tnsaudit
+#                 ^ punctuation.separator.key-value.tnsaudit
+#                   ^^^^^^^^^^^^^^^^ meta.mapping.value.tnsaudit support.constant.tnsaudit
+      description : "Banbra.RM trojan check"
+#                   ^^^^^^^^^^^^^^^^^^^^^^^^ string.quoted.double.tnsaudit
+      value_data  : "C:\WINDOWS\msnmsgsr.exe"
+#                   ^^^^^^^^^^^^^^^^^^^^^^^^^ string.quoted.double.tnsaudit
+      reg_key     : "HKLM\SOFTWARE\Microsoft\"
+#                                            ^ string.quoted.double.tnsaudit punctuation.definition.string.end.tnsaudit
+      reg_item    : "msn"
+#                   ^^^^^ string.quoted.double.tnsaudit
+#                        ^ - string
+      value_data  : [1..MAX]
+#                   ^^^^^^^^ meta.range.tnsaudit
+#                    ^ constant.numeric.range.tnsaudit
+#                     ^^ punctuation.separator.range.tnsaudit
+#                       ^^^ constant.numeric.range.tnsaudit
+      value_data  : 3 || 0x10
+#                   ^ constant.numeric.tnsaudit
+#                     ^^ keyword.operator.logical.tnsaudit
+#                        ^^^^ constant.numeric.tnsaudit
+      value_data  : "@MIN_LENGTH@"
+#                    ^^^^^^^^^^^^ string.quoted.double.tnsaudit variable.other.placeholder.tnsaudit
+      check_type  : CHECK_EQUAL
+#                   ^^^^^^^^^^^ support.constant.tnsaudit
+      reg_option  : CAN_NOT_BE_NULL
+      required    : NO
+#                   ^^ constant.language.tnsaudit
+    </custom_item>
+#   ^^^^^^^^^^^^^^ meta.tag.tnsaudit
+#     ^^^^^^^^^^^ entity.name.tag.tnsaudit
+  </condition>
+
+  <then>
+    <report type:"PASSED">
+      description : "Check passed."
+      info        : "A multi-line string.
+
+      Key: HKLM\SOFTWARE , msn
+#     ^^^^^^^^^^^^^^^^^^^^^^^^ string.quoted.double.tnsaudit - support.type.property-name
+      http://www.example.com/"
+#     ^^^^^ string.quoted.double.tnsaudit - support.type.property-name
+#                            ^ punctuation.definition.string.end.tnsaudit
+      reference   : "800-53|AC-2,CSF|PR.AC-1"
+#     ^^^^^^^^^ support.type.property-name.tnsaudit
+#                   ^ string.quoted.double.tnsaudit punctuation.definition.string.begin.tnsaudit
+#                    ^^^^^^ entity.name.label.framework.tnsaudit
+#                          ^ punctuation.separator.tnsaudit
+#                           ^^^^ constant.other.control-id.tnsaudit
+#                               ^ punctuation.separator.sequence.tnsaudit
+#                                ^^^ entity.name.label.framework.tnsaudit
+#                                    ^^^^^^^ constant.other.control-id.tnsaudit
+#                                           ^ punctuation.definition.string.end.tnsaudit
+      see_also    : "https://example.com"
+    </report>
+  </then>
+</if>
+
+<item>
+  name: "Minimum password length"
+# ^^^^ support.type.property-name.tnsaudit
+  value: [8..14]
+#        ^^^^^^^ meta.range.tnsaudit
+</item>
+
+</group_policy>
+</check_type>
+
+<check_type:"Unix">
+
+<custom_item>
+  system      : "Linux"
+  type        : CMD_EXEC
+  cmd         : "/usr/bin/awk '{print} END {if (NR != 0) print \"pass\"}'"
+#               ^ string.quoted.double.tnsaudit punctuation.definition.string.begin.tnsaudit
+#                ^^^^^^^^^^^^ string.quoted.double.tnsaudit meta.embedded.block.shellscript
+#                                                                        ^ punctuation.definition.string.end.tnsaudit
+  regex       : "^[\\s]*-w[\\s]+/usr/bin/pkexec$"
+#                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ string.regexp.tnsaudit
+#                                               ^ string.quoted.double.tnsaudit punctuation.definition.string.end.tnsaudit
+  expect      : 'pattern:\\"x\\"'
+#               ^ punctuation.definition.string.begin.tnsaudit
+#                               ^ punctuation.definition.string.end.tnsaudit
+  powershell_args : '$x = \'Fail\'; $x'
+#                   ^^^^^^^^^^^^^^^^^^^ string.quoted.single.tnsaudit
+#                         ^^ constant.character.escape.tnsaudit
+  sql_request : "select name from sys.databases"
+#                ^^^^^^ meta.embedded.block.sql
+  solution    : "Disable the default SNMP community string \"public\"
+#                                                                  ^^ constant.character.escape.tnsaudit
+  and any other default string."
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ string.quoted.double.tnsaudit - support.type.property-name
+#                              ^ punctuation.definition.string.end.tnsaudit
+  sql_expect  : regex:".+", "x"
+#               ^^^^^ keyword.other.regex.tnsaudit
+#                    ^ punctuation.separator.key-value.tnsaudit
+#                      ^^ string.regexp.tnsaudit
+#                         ^ punctuation.separator.sequence.tnsaudit
+#                           ^^^ string.quoted.double.tnsaudit
+</custom_item>
+</check_type>
+
+<check_type:"MDM" mdm_type:AIRWATCH>
+#                 ^^^^^^^^ entity.other.attribute-name.tnsaudit
+#                         ^ punctuation.separator.key-value.tnsaudit
+#                          ^^^^^^^^ string.unquoted.tnsaudit
+#                                  ^ punctuation.definition.tag.end.tnsaudit
+</check_type>

@@ -1,14 +1,15 @@
 # NASL for Visual Studio Code
 
 Language support for NASL, the Nessus Attack Scripting Language (`.nasl`, `.inc`,
-`.static`).
+`.static`), and for Nessus compliance audit files (`.audit`).
 
 This is an independent project. It isn't made, endorsed or supported by Tenable,
 and Nessus is a trademark of Tenable, Inc.
 
 - **Syntax highlighting** for modern NASL, including objects, namespaces and array
   literals, the engine's builtin functions and constants, and regular expressions
-  inside strings.
+  inside strings. Audit files get their tags, keys and values highlighted, plus
+  regexes, and the keywords and operators of SQL, shell and XML values.
 - Comment toggling, bracket matching, auto-closing and indentation.
 
 The grammars are ports of the [NASL package for Sublime Text][sublime].
@@ -27,8 +28,9 @@ Install **NASL** from the Extensions view, or from a VSIX with
 ## Development
 
 The grammars are written in YAML in `syntaxes/src/`. `npm run build` turns them
-into the JSON that VS Code loads, filling in the builtin lists from `dev/data/`. Commit the generated
-JSON along with the YAML.
+into the JSON that VS Code loads, filling in the builtin lists from `dev/data/`
+and generating the grammar for the body of Windows audit blocks. Commit the
+generated JSON along with the YAML.
 
 - `npm test` checks the JSON is up to date, then runs the grammar tests in
   `test/grammar/` (with [vscode-tmgrammar-test][tmtest], on VS Code's own
