@@ -1,7 +1,7 @@
 {
   "name": "nasl",
   "displayName": "NASL",
-  "description": "Syntax highlighting and outline for NASL, the Nessus Attack Scripting Language, and for Nessus compliance audit files.",
+  "description": "Syntax highlighting, outline and snippets for NASL, the Nessus Attack Scripting Language, and for Nessus compliance audit files.",
   "version": "2027.1.0",
   "publisher": "lanz",
   "license": "MIT",
@@ -19,7 +19,8 @@
     "vscode": "^1.75.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Snippets"
   ],
   "keywords": [
     "nasl",
@@ -85,6 +86,16 @@
           "meta.embedded.block.shellscript": "shellscript",
           "meta.embedded.block.xml": "xml"
         }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "nasl",
+        "path": "./snippets/nasl.code-snippets"
+      },
+      {
+        "language": "tnsaudit",
+        "path": "./snippets/tnsaudit.code-snippets"
       }
     ]
   },

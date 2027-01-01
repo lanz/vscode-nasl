@@ -13,6 +13,8 @@ and Nessus is a trademark of Tenable, Inc.
 - **Outline and Go to Symbol** (Ctrl+Shift+O). For NASL it lists namespaces,
   objects and functions. For audit files it lists the check structure, with each
   check named after its description.
+- **Snippets**, such as a script description block (`description`), functions,
+  objects and loops, and audit `custom_item`, `report` and `if` blocks.
 - Comment toggling, bracket matching, auto-closing and indentation.
 
 The grammars are ports of the [NASL package for Sublime Text][sublime].

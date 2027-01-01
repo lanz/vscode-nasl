@@ -1,0 +1,112 @@
+{
+  "Description block": {
+    "prefix": "description",
+    "description": "The block that describes a script to the scanner",
+    "body": [
+      "if (description)",
+      "{",
+      "  script_id(${1:000000});",
+      "  script_version(\"${2:1.0}\");",
+      "  script_name(english:\"${3:Script name}\");",
+      "",
+      "  script_set_attribute(attribute:\"synopsis\", value:\"${4:Synopsis}\");",
+      "  script_set_attribute(attribute:\"description\", value:\"${5:Description}\");",
+      "  script_set_attribute(attribute:\"solution\", value:\"${6:Solution}\");",
+      "  script_end_attributes();",
+      "",
+      "  script_category(${7|ACT_GATHER_INFO,ACT_ATTACK,ACT_MIXED_ATTACK,ACT_DESTRUCTIVE_ATTACK,ACT_DENIAL,ACT_SETTINGS|});",
+      "  script_family(english:\"${8:Family}\");",
+      "  script_copyright(english:\"${9:Copyright notice}\");",
+      "",
+      "  exit(0);",
+      "}",
+      "",
+      "$0"
+    ]
+  },
+  "Attribute": {
+    "prefix": "attr",
+    "description": "script_set_attribute(attribute:..., value:...)",
+    "body": "script_set_attribute(attribute:\"${1:synopsis}\", value:\"${2}\");$0"
+  },
+  "Function": {
+    "prefix": "function",
+    "description": "A function with a doc comment",
+    "body": [
+      "##",
+      "# ${2:What it does.}",
+      "#",
+      "# @param [${3:name:string}] ${4:description}",
+      "# @return [${5:bool}] ${6:description}",
+      "##",
+      "function ${1:name}(${3/(\\w+).*/$1/})",
+      "{",
+      "  $0",
+      "}"
+    ]
+  },
+  "Namespace": {
+    "prefix": "namespace",
+    "body": [
+      "namespace ${1:name}",
+      "{",
+      "  $0",
+      "}"
+    ]
+  },
+  "Object": {
+    "prefix": "object",
+    "description": "An object with a constructor",
+    "body": [
+      "object ${1:Name}${2: : ${3:Base}}",
+      "{",
+      "  var ${4:member};",
+      "",
+      "  function $1()${2/(.+)/ : super(_FCT_ANON_ARGS[0])/}",
+      "  {",
+      "    $0",
+      "  }",
+      "}"
+    ]
+  },
+  "Foreach": {
+    "prefix": "foreach",
+    "body": [
+      "foreach var ${1:item} (${2:list})",
+      "{",
+      "  $0",
+      "}"
+    ]
+  },
+  "For": {
+    "prefix": "for",
+    "body": [
+      "for (var ${1:i} = 0; $1 < max_index(${2:list}); $1++)",
+      "{",
+      "  $0",
+      "}"
+    ]
+  },
+  "If": {
+    "prefix": "if",
+    "body": [
+      "if (${1:condition})",
+      "{",
+      "  $0",
+      "}"
+    ]
+  },
+  "Switch": {
+    "prefix": "switch",
+    "body": [
+      "switch (${1:value})",
+      "{",
+      "  case ${2:1}:",
+      "    $0",
+      "    break;",
+      "  default:",
+      "    break;",
+      "}"
+    ]
+  }
+}
