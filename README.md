@@ -10,6 +10,9 @@ and Nessus is a trademark of Tenable, Inc.
   literals, the engine's builtin functions and constants, and regular expressions
   inside strings. Audit files get their tags, keys and values highlighted, plus
   regexes, and the keywords and operators of SQL, shell and XML values.
+- **Outline and Go to Symbol** (Ctrl+Shift+O). For NASL it lists namespaces,
+  objects and functions. For audit files it lists the check structure, with each
+  check named after its description.
 - Comment toggling, bracket matching, auto-closing and indentation.
 
 The grammars are ports of the [NASL package for Sublime Text][sublime].
@@ -34,7 +37,7 @@ generated JSON along with the YAML.
 
 - `npm test` checks the JSON is up to date, then runs the grammar tests in
   `test/grammar/` (with [vscode-tmgrammar-test][tmtest], on VS Code's own
-  TextMate engine).
+  TextMate engine) and the outline tests.
 - `node dev/dump_tokens.js <file>` prints the scopes of every token.
 - `npm run package` builds the VSIX.
 
