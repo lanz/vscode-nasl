@@ -1,0 +1,1135 @@
+{
+  "information_for_contributors": [
+    "This file is generated from syntaxes/src by dev/build_grammars.js.",
+    "Edit the YAML source and run npm run build instead of changing it."
+  ],
+  "name": "NASL",
+  "scopeName": "source.nasl",
+  "patterns": [
+    {
+      "include": "#statements"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "meta.preprocessor.nasl",
+          "match": "^(#%)(NASL_MIN_LEVEL)\\s+(\\d+)",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.directive.nasl"
+            },
+            "2": {
+              "name": "keyword.directive.nasl"
+            },
+            "3": {
+              "name": "constant.numeric.integer.decimal.nasl"
+            }
+          }
+        },
+        {
+          "name": "comment.line.signature.nasl",
+          "match": "^(#)(TRUSTED|TRUST-[A-Z0-9-]+)(?=\\s).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.nasl"
+            },
+            "2": {
+              "name": "keyword.other.signature.nasl"
+            }
+          }
+        },
+        {
+          "name": "meta.preprocessor.pragma.nasl",
+          "begin": "^\\s*((#)pragma)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.directive.pragma.nasl"
+            },
+            "2": {
+              "name": "punctuation.definition.directive.nasl"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "match": "[A-Za-z_][A-Za-z0-9_]*(?=\\s*:)",
+              "name": "variable.parameter.nasl"
+            },
+            {
+              "match": "[A-Za-z_][A-Za-z0-9_]*",
+              "name": "entity.name.pragma.nasl"
+            },
+            {
+              "match": ":",
+              "name": "punctuation.separator.key-value.nasl"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.sequence.nasl"
+            },
+            {
+              "match": "[()]",
+              "name": "punctuation.section.group.nasl"
+            }
+          ]
+        },
+        {
+          "name": "comment.line.nasl",
+          "begin": "#+|//+",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.nasl"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#comment-tags"
+            }
+          ]
+        },
+        {
+          "name": "comment.block.nasl",
+          "begin": "/\\*",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.begin.nasl"
+            }
+          },
+          "end": "\\*/",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.end.nasl"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comment-tags"
+            }
+          ]
+        }
+      ]
+    },
+    "comment-tags": {
+      "patterns": [
+        {
+          "name": "keyword.other.marker.nasl",
+          "match": "(@)[A-Z][A-Z0-9_]*(@)",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.keyword.nasl"
+            },
+            "2": {
+              "name": "punctuation.definition.keyword.nasl"
+            }
+          }
+        },
+        {
+          "match": "(?<![^\\s#/*])((@)[A-Za-z][A-Za-z0-9_-]*)(?:\\s+(\\[[^\\]\\n]*\\]))?",
+          "captures": {
+            "1": {
+              "name": "keyword.other.documentation.nasl"
+            },
+            "2": {
+              "name": "punctuation.definition.keyword.nasl"
+            },
+            "3": {
+              "name": "storage.type.documentation.nasl"
+            }
+          }
+        }
+      ]
+    },
+    "statements": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#declarations"
+        },
+        {
+          "include": "#control-keywords"
+        },
+        {
+          "include": "#block"
+        },
+        {
+          "match": ";",
+          "name": "punctuation.terminator.statement.nasl"
+        },
+        {
+          "begin": "(?:>>>|<<|>>|\\*\\*|[-+*/%&|^])=",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.operator.assignment.augmented.nasl"
+            }
+          },
+          "end": "(?=[;)\\]}])|(?=\\b(?:if|else|for|foreach|while|repeat|until|switch|return|function|object|namespace|local_var|global_var)\\b)",
+          "patterns": [
+            {
+              "include": "#expressions"
+            }
+          ]
+        },
+        {
+          "begin": "(?<![<>!=])=(?![=~])",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.operator.assignment.nasl"
+            }
+          },
+          "end": "(?=[;)\\]}])|(?=\\b(?:if|else|for|foreach|while|repeat|until|switch|return|function|object|namespace|local_var|global_var)\\b)",
+          "patterns": [
+            {
+              "include": "#expressions"
+            }
+          ]
+        },
+        {
+          "include": "#expressions"
+        }
+      ]
+    },
+    "block": {
+      "name": "meta.block.nasl",
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.block.begin.nasl"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.block.end.nasl"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#statements"
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "include": "#namespace-declaration"
+        },
+        {
+          "include": "#object-declaration"
+        },
+        {
+          "include": "#function-declaration"
+        },
+        {
+          "include": "#variable-declaration"
+        },
+        {
+          "include": "#include-directive"
+        }
+      ]
+    },
+    "namespace-declaration": {
+      "name": "meta.namespace.nasl",
+      "begin": "\\b(namespace)\\s+((?:[A-Za-z_][A-Za-z0-9_]*::)*[A-Za-z_][A-Za-z0-9_]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.namespace.nasl"
+        },
+        "2": {
+          "name": "entity.name.namespace.nasl"
+        }
+      },
+      "end": "(?<=\\})|(?=[^\\s{#/])",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#block"
+        }
+      ]
+    },
+    "object-declaration": {
+      "name": "meta.class.nasl",
+      "begin": "\\b(object)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.class.nasl"
+        },
+        "2": {
+          "name": "entity.name.class.nasl"
+        }
+      },
+      "end": "(?<=\\})|(?=[^\\s{:#/])",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "(:(?!:))\\s*(::)?((?:[A-Za-z_][A-Za-z0-9_]*::)*)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.extends.nasl"
+            },
+            "2": {
+              "name": "punctuation.accessor.double-colon.nasl"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#namespace-prefix"
+                }
+              ]
+            },
+            "4": {
+              "name": "entity.other.inherited-class.nasl"
+            }
+          }
+        },
+        {
+          "name": "meta.block.nasl",
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.block.begin.nasl"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.block.end.nasl"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#statements"
+            }
+          ]
+        }
+      ]
+    },
+    "function-declaration": {
+      "patterns": [
+        {
+          "match": "\\b(?:public|private|protected|static)\\b(?!\\s*\\()",
+          "name": "storage.modifier.nasl"
+        },
+        {
+          "include": "#function"
+        }
+      ]
+    },
+    "function": {
+      "name": "meta.function.nasl",
+      "begin": "\\b(function)\\b(?:\\s*(~?[A-Za-z_][A-Za-z0-9_]*))?",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.function.nasl"
+        },
+        "2": {
+          "name": "entity.name.function.nasl"
+        }
+      },
+      "end": "(?<=\\})|(?=;)|(?=[^\\s(:{#/])",
+      "patterns": [
+        {
+          "include": "#function-rest"
+        }
+      ]
+    },
+    "function-rest": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "(:)\\s*(super)\\s*(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.separator.nasl"
+            },
+            "2": {
+              "name": "variable.language.super.nasl"
+            },
+            "3": {
+              "name": "punctuation.section.arguments.begin.nasl"
+            }
+          },
+          "end": "(\\))|(?=[;{}])",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.arguments.end.nasl"
+            }
+          },
+          "contentName": "meta.function-call.arguments.nasl",
+          "patterns": [
+            {
+              "include": "#call-arguments"
+            }
+          ]
+        },
+        {
+          "name": "meta.function.parameters.nasl",
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.parameters.begin.nasl"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.parameters.end.nasl"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "match": "&",
+              "name": "storage.modifier.reference.nasl"
+            },
+            {
+              "match": "[A-Za-z_][A-Za-z0-9_]*",
+              "name": "variable.parameter.nasl"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.parameters.nasl"
+            },
+            {
+              "begin": "=",
+              "beginCaptures": {
+                "0": {
+                  "name": "keyword.operator.assignment.nasl"
+                }
+              },
+              "end": "(?=[,)])",
+              "patterns": [
+                {
+                  "include": "#expressions"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "include": "#block"
+        }
+      ]
+    },
+    "variable-declaration": {
+      "patterns": [
+        {
+          "match": "\\b(const)\\s+(?:(var)\\s+)?([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.const.nasl"
+            },
+            "2": {
+              "name": "storage.type.variable.nasl"
+            },
+            "3": {
+              "name": "variable.other.constant.nasl"
+            }
+          }
+        },
+        {
+          "match": "\\b(?:local_var|global_var)\\b",
+          "name": "storage.type.variable.nasl"
+        },
+        {
+          "match": "\\bvar(?=\\s+[A-Za-z_][A-Za-z0-9_]*)",
+          "name": "storage.type.variable.nasl"
+        }
+      ]
+    },
+    "include-directive": {
+      "match": "\\b(?:include_if|include)\\b",
+      "name": "keyword.control.import.nasl"
+    },
+    "control-keywords": {
+      "patterns": [
+        {
+          "match": "\\b(switch)\\s*(\\[)\\s*((?:==|!=|<=|>=|<|>|>!<|><|=~|!~|&|\\||\\^))\\s*(\\])",
+          "captures": {
+            "1": {
+              "name": "keyword.control.conditional.nasl"
+            },
+            "2": {
+              "name": "punctuation.section.brackets.begin.nasl"
+            },
+            "3": {
+              "name": "keyword.operator.nasl"
+            },
+            "4": {
+              "name": "punctuation.section.brackets.end.nasl"
+            }
+          }
+        },
+        {
+          "name": "meta.case.nasl",
+          "begin": "\\bcase\\b",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.control.conditional.case.nasl"
+            }
+          },
+          "end": "(:)(?!:)|(?=[;{}])",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.separator.case.nasl"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#expressions"
+            }
+          ]
+        },
+        {
+          "match": "\\b(default)\\s*(:)(?!:)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.conditional.default.nasl"
+            },
+            "2": {
+              "name": "punctuation.separator.case.nasl"
+            }
+          }
+        },
+        {
+          "match": "\\b(?:if|else|switch)\\b",
+          "name": "keyword.control.conditional.nasl"
+        },
+        {
+          "match": "\\b(?:for|foreach|while|do|repeat|until)\\b",
+          "name": "keyword.control.loop.nasl"
+        },
+        {
+          "match": "\\b(?:break|continue)\\b",
+          "name": "keyword.control.flow.nasl"
+        },
+        {
+          "begin": "\\breturn\\b",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.control.flow.return.nasl"
+            }
+          },
+          "end": "(?=[;)\\]}])|(?=\\b(?:if|else|for|foreach|while|repeat|until|switch|return|function|object|namespace|local_var|global_var)\\b)",
+          "patterns": [
+            {
+              "include": "#expressions"
+            }
+          ]
+        }
+      ]
+    },
+    "expressions": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#function"
+        },
+        {
+          "include": "#namespace-prefix"
+        },
+        {
+          "include": "#language-keywords"
+        },
+        {
+          "include": "#constants"
+        },
+        {
+          "include": "#function-references"
+        },
+        {
+          "include": "#function-calls"
+        },
+        {
+          "include": "#identifiers"
+        },
+        {
+          "include": "#groups"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.sequence.nasl"
+        }
+      ]
+    },
+    "language-keywords": {
+      "patterns": [
+        {
+          "match": "\\b(new)\\b(?:\\s+(::)?((?:[A-Za-z_][A-Za-z0-9_]*::)*)([A-Za-z_][A-Za-z0-9_]*))?",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.word.new.nasl"
+            },
+            "2": {
+              "name": "punctuation.accessor.double-colon.nasl"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#namespace-prefix"
+                }
+              ]
+            },
+            "4": {
+              "name": "support.class.nasl"
+            }
+          }
+        },
+        {
+          "match": "\\bdelete\\b",
+          "name": "keyword.operator.word.delete.nasl"
+        },
+        {
+          "match": "\\bthis\\b",
+          "name": "variable.language.this.nasl"
+        },
+        {
+          "match": "\\bsuper\\b",
+          "name": "variable.language.super.nasl"
+        },
+        {
+          "match": "\\b(?:(var)\\s+)?(?!(?:if|else|for|foreach|while|do|repeat|until|switch|case|default|break|continue|return|function|object|namespace|new|delete|include|include_if|local_var|global_var|var|const|static|public|private|protected|this|super|in|of)\\b)([A-Za-z_][A-Za-z0-9_]*)\\s+(in|of)\\b",
+          "captures": {
+            "1": {
+              "name": "storage.type.variable.nasl"
+            },
+            "2": {
+              "name": "variable.other.nasl"
+            },
+            "3": {
+              "name": "keyword.operator.word.nasl"
+            }
+          }
+        },
+        {
+          "match": "\\bFCT_ARGS\\b",
+          "name": "keyword.operator.spread.nasl"
+        },
+        {
+          "include": "#control-keywords"
+        },
+        {
+          "include": "#variable-declaration"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "match": "\\b(?:TRUE|FALSE|true|false)\\b",
+          "name": "constant.language.boolean.nasl"
+        },
+        {
+          "match": "\\bNULL\\b",
+          "name": "constant.language.null.nasl"
+        },
+        {
+          "match": "\\b(?:_FCT_ANON_ARGS|__FCT_ANON_ARGS|LINE_NUMBER|FUNCTION_NAME|NASL_LEVEL|COMMAND_LINE|description)\\b",
+          "name": "variable.language.nasl"
+        },
+        {
+          "match": "\\b(?:SCAN_ERROR_INTERFACE_PACKET_FORGERY_UNAVAILABLE|SCAN_ERROR_INTERFACE_PACKET_FORGERY_UNRELIABLE|SCAN_ERROR_ESSENTIALS_OVERALL_TARGET_LIMIT|SCAN_ERROR_VM_PACKET_FORGERY_UNAVAILABLE|SCAN_ERROR_ESSENTIALS_SCAN_TARGET_LIMIT|SCAN_ERROR_LICENSE_OVERALL_TARGET_LIMIT|SCAN_ERROR_AGENT_SCANS_NOT_COMPLETED|SCAN_ERROR_EVAL_OVERALL_TARGET_LIMIT|SCAN_ERROR_LICENSE_SCAN_TARGET_LIMIT|SCAN_ERROR_PACKET_CAPTURE_TRUNCATION|SCAN_ERROR_AGENT_SCAN_NOT_COMPLETED|SCAN_ERROR_AGENT_SCANS_NOT_STARTED|SCAN_ERROR_AGENT_SCAN_NOT_STARTED|SCAN_ERROR_PORTSCANNER_PORT_LIMIT|SCAN_ERROR_SCANNER_IMPORT_FAILURE|SCAN_ERROR_SCRATCHPAD_SIZE_LIMIT|SCAN_ERROR_AGENT_IMPORT_FAILURE|SCAN_ERROR_ATTACHMENT_NOT_FOUND|SCAN_ERROR_ATTACHMENT_TOO_LARGE|SCAN_ERROR_UNRESOLVEABLE_TARGET|SCAN_ERROR_AGENT_SCANS_ABORTED|SCAN_ERROR_NODE_IMPORT_FAILURE|SCAN_ERROR_TARGET_UNREACHABLE|SCAN_ERROR_UNPARSEABLE_TARGET|SCAN_ERROR_DISALLOWED_TARGET|SCAN_ERROR_REPORT_PORT_LIMIT|SCAN_ERROR_RESTRICTED_TARGET|SCAN_ERROR_TARGET_CONGESTION|SCAN_ERROR_AUDIT_DEPRECATED|XMLSEC_KEY_FORMAT_PKCS8_DER|XMLSEC_KEY_FORMAT_PKCS8_PEM|SERIALIZE_FLOATS_TO_STRING|XMLSEC_KEY_FORMAT_CERT_DER|XMLSEC_KEY_FORMAT_CERT_PEM|SCAN_ERROR_PLUGIN_GENERIC|SCAN_ERROR_EMAIL_FAILURE|XMLSEC_KEY_FORMAT_BINARY|XMLSEC_KEY_FORMAT_PKCS12|XMLRPC_CTRL_SCAN_RESUME|ACT_DESTRUCTIVE_ATTACK|ENCAPS_DISABLE_TLSv1_1|ENCAPS_DISABLE_TLSv1_2|ENCAPS_DISABLE_TLSv1_3|ENCAPS_UNSAFE_DHKEYLEN|RSA_PKCS1_OAEP_PADDING|XMLRPC_CTRL_SCAN_PAUSE|XMLRPC_CTRL_SCAN_KILL|XMLRPC_CTRL_SCAN_STOP|XMLSEC_KEY_FORMAT_DER|XMLSEC_KEY_FORMAT_PEM|ACT_COMPLIANCE_CHECK|ACT_PATCH_POST_APPLY|ACT_THIRD_PARTY_INFO|DB_ACL_CREATE_VTABLE|ENCAPS_DISABLE_SSLv2|ENCAPS_DISABLE_SSLv3|ENCAPS_DISABLE_TLSv1|ON_OVERFLOW_TRUNCATE|XML_PARSE_IGNORE_ENC|XML_PARSE_NOXINCNODE|FORK_SHARED_GLOBALS|FORK_SHARED_OBJECTS|FORK_TERM_ON_RELOAD|N_REPORT_ENGINE_DIR|PRODUCT_NESSUSD_NSX|SERIALIZE_URL_QUERY|XML_PARSE_BIG_LINES|XML_PARSE_NOBASEFIX|XML_PARSE_NOWARNING|DB_ACL_DROP_VTABLE|DB_ENC_DEFAULT_KEY|ENCAPS_VERIFY_HOST|ENCAPS_VERIFY_PEER|IPFMT_IP6_NO_SCOPE|NASL_TYPE_FUNCTION|PRODUCT_UNIX_AGENT|SERIALIZE_URL_PATH|SO_SEND_CHUNK_SIZE|XML_PARSE_DTDVALID|XML_PARSE_NOBLANKS|XML_PARSE_PEDANTIC|XML_PARSE_XINCLUDE|Z_DEFAULT_STRATEGY|DB_ENC_MASTER_KEY|NASL_TYPE_STRDATA|ON_OVERFLOW_ABORT|PRODUCT_WIN_AGENT|RSA_PKCS1_PADDING|XML_PARSE_COMPACT|XML_PARSE_DTDATTR|XML_PARSE_DTDLOAD|XML_PARSE_NOCDATA|XML_PARSE_NOERROR|XML_PARSE_NSCLEAN|ACT_MIXED_ATTACK|DB_ACL_SAVEPOINT|NASL_TYPE_NUMBER|NASL_TYPE_OBJECT|NASL_TYPE_STRING|ON_OVERFLOW_FAIL|SERIALIZE_FORMAT|SERIALIZE_OBJECT|SERIALIZE_STRICT|XML_PARSE_NODICT|XML_PARSE_OLDSAX|ACT_GATHER_INFO|ACT_PATCH_APPLY|ACT_PATCH_SETUP|DB_ACL_FUNCTION|DB_ENC_PASSWORD|EROLLBACKFAILED|N_TEMPLATES_DIR|NASL_TYPE_ARRAY|NASL_TYPE_UNSET|PRODUCT_NESSUSD|XML_PARSE_NOENT|XML_PARSE_NONET|XML_PARSE_OLD10|Z_PARTIAL_FLUSH|ACT_END_REPORT|DB_ACL_ANALYZE|DB_COMP_SNAPPY|DB_ENC_RAW_KEY|DLT_PPP_SERIAL|DLT_SLIP_BSDOS|ENCAPS_TLSv1_1|ENCAPS_TLSv1_2|ENCAPS_TLSv1_3|NASL_TYPE_BOOL|NASL_TYPE_DATA|NASL_TYPE_LIST|NASL_TYPE_UINT|NC_ENCODE_JSON|OP_MODE_OFB128|OP_MODE_XTS128|RSA_NO_PADDING|SERIALIZE_JSON|SERIALIZE_NONE|SHARED_OBJECTS|TARGET_IS_IPV6|XML_PARSE_HUGE|XML_PARSE_SAX1|Z_HUFFMAN_ONLY|ACT_KILL_HOST|DB_ACL_ATTACH|DB_ACL_DETACH|DLT_LINUX_SLL|DLT_PPP_BSDOS|DLT_PPP_ETHER|E_EXEC_FAILED|EADDRNOTAVAIL|ECOMMITFAILED|ENCAPS_SSLv23|JCS_GRAYSCALE|N_CA_PRIV_DIR|N_LIBEXEC_DIR|N_WIZARDS_DIR|NASL_TYPE_INT|NC_ENCODE_RAW|NC_ENCODE_XML|SERIALIZE_URL|SERIALIZE_XML|SERIALIZE_ZIP|SKTEX_NOBLOCK|ACT_SETTINGS|DB_COMP_NONE|DB_COMP_ZLIB|ECONNREFUSED|ENCAPS_SSLv2|ENCAPS_SSLv3|ENCAPS_TLSv1|IPPROTO_ICMP|IPPROTO_IGMP|N_AUDITS_DIR|N_CA_PUB_DIR|N_PLUGIN_DIR|N_REMOTE_DIR|pcap_timeout|ACT_SCANNER|DB_ENC_NONE|DLT_IEEE802|DLT_UNKNOWN|E_TRUNCATED|EINPROGRESS|ENOTSTARTED|ENV_RUNTIME|EROLLEDBACK|IPPROTO_TCP|IPPROTO_UDP|JCS_UNKNOWN|LINE_NUMBER|N_STATE_DIR|N_TOOLS_DIR|SKTEX_PROXY|ACT_ATTACK|ACT_DENIAL|DLT_EN10MB|ECONNRESET|ENV_PLUGIN|ENV_SCRIPT|ENV_SYSTEM|IP_OFFMASK|IPPROTO_IP|N_CONF_DIR|N_SBIN_DIR|NID_SHA256|NID_SHA512|NOGEX_DFLT|TIME_LOCAL|TIME_OFDAY|Z_FILTERED|Z_NO_FLUSH|ACT_FLOOD|E_TIMEOUT|ENCAPS_IP|ETIMEDOUT|JCS_YCbCr|N_BIN_DIR|N_LIB_DIR|N_LOG_DIR|N_WWW_DIR|NID_ED448|OP_APPEND|SHUT_RDWR|SKTEX_KDC|SKTEX_SMB|SKTEX_SSH|SKTEX_TCP|SKTEX_UDP|TIME_UNIX|ACT_END2|ACT_INIT|AF_INET6|DLT_FDDI|DLT_LOOP|DLT_NULL|DLT_SLIP|ENV_HOST|ENV_SCAN|EUNKNOWN|EUNREACH|JCS_CMYK|JCS_YCCK|NESSUS_3|NID_SHA1|NID_X448|SEEK_CUR|SEEK_END|TIME_UTC|Z_FINISH|ACT_END|AF_INET|DLT_ENC|DLT_PPP|DLT_RAW|E_INVAL|ENOBUFS|ENV_APP|JCS_RGB|MSG_OOB|SHUT_RD|SHUT_WR|TH_PUSH|EINVAL|ENV_OS|SO_PID|TH_ACK|TH_FIN|TH_RST|TH_SYN|TH_URG|E_OOM|IP_DF|IP_MF|NOERR|SO_RX|SO_TX|Z_RLE|E_IO|ESSL)\\b",
+          "name": "support.constant.builtin.nasl"
+        }
+      ]
+    },
+    "namespace-prefix": {
+      "patterns": [
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)(::)",
+          "captures": {
+            "1": {
+              "name": "variable.namespace.nasl"
+            },
+            "2": {
+              "name": "punctuation.accessor.double-colon.nasl"
+            }
+          }
+        },
+        {
+          "match": "::",
+          "name": "punctuation.accessor.double-colon.nasl"
+        }
+      ]
+    },
+    "function-references": {
+      "match": "(@)\\s*(::)?((?:[A-Za-z_][A-Za-z0-9_]*::)*)([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.operator.reference.nasl"
+        },
+        "2": {
+          "name": "punctuation.accessor.double-colon.nasl"
+        },
+        "3": {
+          "patterns": [
+            {
+              "include": "#namespace-prefix"
+            }
+          ]
+        },
+        "4": {
+          "name": "variable.function.nasl"
+        }
+      }
+    },
+    "function-calls": {
+      "patterns": [
+        {
+          "begin": "(?<!::)\\b((?:script_get_preference_file_location|script_get_preference_file_content|security_report_with_attachments|get_preference_file_content|script_require_udp_ports|socket_negotiate_ssl_ex|ssl_set_alpn_protocols|leave_multicast_group|rules_validate_target|script_add_preference|script_end_attributes|script_get_preference|tripledes_cbc_decrypt|tripledes_cbc_encrypt|get_host_report_name|join_multicast_group|script_require_ports|script_set_attribute|socket_negotiate_ssl|ecc_scalar_multiply|report_tag_internal|rsa_private_encrypt|script_dependencies|script_exclude_keys|script_require_keys|get_global_kb_item|get_global_kb_list|get_host_open_port|get_local_mac_addr|get_port_transport|get_tcp_port_state|get_udp_port_state|nasl_base64_decode|nasl_base64_encode|open_priv_sock_tcp|open_priv_sock_udp|rsa_public_decrypt|rsa_public_encrypt|script_dependencie|script_description|set_global_kb_item|socket_set_timeout|bsd_byte_ordering|ecc_curve_details|forge_icmp_packet|forge_igmp_packet|gzip_inflate_init|http_close_socket|insert_ip_options|script_bugtraq_id|set_socket_option|bzip2_decompress|can_query_report|contains_element|forge_tcp_packet|forge_udp_packet|get_icmp_element|getlocaltimezone|gzip_inflate_end|http_open_socket|nasl_environment|query_scratchpad|scanner_add_port|scanner_get_port|script_copyright|security_warning|socket_get_error|aes_cbc_decrypt|aes_cbc_encrypt|aes_cfb_decrypt|aes_cfb_encrypt|forge_ip_packet|get_gw_mac_addr|get_host_raw_ip|get_source_port|get_tcp_element|get_udp_element|replace_kb_item|report_xml_tag2|script_category|security_report|set_ip_elements|zlib_decompress|append_element|bn_mod_inverse|crypto_decrypt|crypto_encrypt|delete_element|get_ip_element|get_port_state|get_preference|insert_element|nessus_get_dir|report_xml_tag|scanner_status|script_summary|script_timeout|script_version|set_mem_limits|socket_pending|this_host_name|bind_sock_tcp|bind_sock_udp|get_host_fqdn|get_host_name|get_peer_name|inject_packet|open_sock_kdc|open_sock_tcp|open_sock_udp|script_cve_id|script_family|security_hole|security_note|ssl_get_error|this_host_raw|zlib_compress|defined_func|ereg_replace|find_in_path|func_has_arg|gettimeofday|gzip_inflate|merge_arrays|mutex_unlock|open_sock_ex|preg_replace|query_report|report_error|routethrough|send_capture|socket_ready|start_denial|deserialize|get_host_ip|get_kb_item|get_kb_list|get_tmp_dir|HMAC_SHA256|HMAC_SHA384|inject_host|islocalhost|pem_to_rsa2|safe_checks|script_name|script_xref|send_packet|set_kb_item|sock_accept|str_replace|big_endian|bn_dec2raw|bn_hex2raw|bn_mod_add|bn_mod_exp|bn_mod_mul|bn_raw2dec|bn_raw2hex|end_denial|file_close|file_write|islocalnet|link_layer|make_array|make_list2|mutex_lock|nasl_level|open_sock2|raw_string|rm_kb_item|socketpair|bpf_close|eregmatch|file_open|file_read|file_seek|file_stat|fill_list|HMAC_SHA1|http_head|http_post|localtime|make_list|make_path|max_index|mktime_tz|pcap_next|pregmatch|recv_line|script_id|send_file|serialize|this_host|typeof_ex|bpf_next|bpf_open|datalink|db_close|db_open2|db_query|HMAC_MD5|http_get|platform|recvfrom|rsa_sign|shutdown|tcp_ping|unixtime|xmlparse|convert|display|fork_ex|is_type|numsort|readdir|strjoin|tolower|toupper|bn_add|bn_cmp|bn_div|bn_exp|bn_mod|bn_mul|bn_sqr|bn_sub|cgibin|equals|format|fwrite|getpid|hexstr|insstr|isnull|length|mktime|printf|prompt|random|rename|resolv|sendto|SHA256|SHA512|strcat|stridx|string|strlen|strstr|substr|typeof|unlink|usleep|abort|chmod|chomp|close|egrep|fread|match|mkdir|pgrep|pread|rmdir|sleep|split|crap|ereg|exit|fork|keys|kill|preg|rand|recv|send|SHA1|sort|trim|uint|wait|hex|int|MD2|MD4|MD5|ord|SHA))\\s*(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "meta.function-call.identifier.nasl support.function.builtin.nasl"
+            },
+            "2": {
+              "name": "punctuation.section.arguments.begin.nasl"
+            }
+          },
+          "end": "(\\))|(?=[;}])",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.arguments.end.nasl"
+            }
+          },
+          "contentName": "meta.function-call.arguments.nasl",
+          "patterns": [
+            {
+              "include": "#call-arguments"
+            }
+          ]
+        },
+        {
+          "begin": "\\b(?!(?:if|else|for|foreach|while|do|repeat|until|switch|case|default|break|continue|return|function|object|namespace|new|delete|include|include_if|local_var|global_var|var|const|static|public|private|protected|this|super|in|of)\\b)([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "meta.function-call.identifier.nasl variable.function.nasl"
+            },
+            "2": {
+              "name": "punctuation.section.arguments.begin.nasl"
+            }
+          },
+          "end": "(\\))|(?=[;}])",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.arguments.end.nasl"
+            }
+          },
+          "contentName": "meta.function-call.arguments.nasl",
+          "patterns": [
+            {
+              "include": "#call-arguments"
+            }
+          ]
+        },
+        {
+          "begin": "(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.accessor.dot.nasl"
+            },
+            "2": {
+              "name": "meta.function-call.identifier.nasl variable.function.member.nasl"
+            },
+            "3": {
+              "name": "punctuation.section.arguments.begin.nasl"
+            }
+          },
+          "end": "(\\))|(?=[;}])",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.arguments.end.nasl"
+            }
+          },
+          "contentName": "meta.function-call.arguments.nasl",
+          "patterns": [
+            {
+              "include": "#call-arguments"
+            }
+          ]
+        }
+      ]
+    },
+    "call-arguments": {
+      "patterns": [
+        {
+          "include": "#named-arguments"
+        },
+        {
+          "include": "#expressions"
+        }
+      ]
+    },
+    "named-arguments": {
+      "patterns": [
+        {
+          "begin": "\\b(pattern|regex|re)\\s*(:)(?!:)\\s*(\")",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.parameter.nasl"
+            },
+            "2": {
+              "name": "punctuation.separator.key-value.nasl"
+            },
+            "3": {
+              "name": "string.quoted.double.nasl punctuation.definition.string.begin.nasl"
+            }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": {
+              "name": "string.quoted.double.nasl punctuation.definition.string.end.nasl"
+            }
+          },
+          "contentName": "string.quoted.double.nasl string.regexp.nasl",
+          "patterns": [
+            {
+              "include": "#regexp"
+            }
+          ]
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)",
+          "captures": {
+            "1": {
+              "name": "variable.parameter.nasl"
+            },
+            "2": {
+              "name": "punctuation.separator.key-value.nasl"
+            }
+          }
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "match": "(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.dot.nasl"
+            },
+            "2": {
+              "name": "variable.other.member.nasl"
+            }
+          }
+        },
+        {
+          "match": "\\b[A-Z][A-Z0-9_]*[A-Z0-9]\\b",
+          "name": "variable.other.constant.nasl"
+        },
+        {
+          "match": "[A-Za-z_][A-Za-z0-9_]*",
+          "name": "variable.other.nasl"
+        }
+      ]
+    },
+    "groups": {
+      "patterns": [
+        {
+          "name": "meta.group.nasl",
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.group.begin.nasl"
+            }
+          },
+          "end": "(\\))|(?=\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.group.end.nasl"
+            }
+          },
+          "patterns": [
+            {
+              "match": ";",
+              "name": "punctuation.separator.nasl"
+            },
+            {
+              "include": "#named-arguments"
+            },
+            {
+              "include": "#expressions"
+            }
+          ]
+        },
+        {
+          "name": "meta.brackets.nasl",
+          "begin": "(?<=[A-Za-z0-9_)\\]])\\[",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.brackets.begin.nasl"
+            }
+          },
+          "end": "(\\])|(?=[;})])",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.brackets.end.nasl"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#expressions"
+            }
+          ]
+        },
+        {
+          "name": "meta.sequence.nasl",
+          "begin": "\\[",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.sequence.begin.nasl"
+            }
+          },
+          "end": "(\\])|(?=[;})])",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.sequence.end.nasl"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#expressions"
+            }
+          ]
+        },
+        {
+          "name": "meta.mapping.nasl",
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.mapping.begin.nasl"
+            }
+          },
+          "end": "(\\})|(?=[;)\\]])",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.mapping.end.nasl"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)",
+              "captures": {
+                "1": {
+                  "name": "meta.mapping.key.nasl string.unquoted.nasl"
+                },
+                "2": {
+                  "name": "punctuation.separator.key-value.nasl"
+                }
+              }
+            },
+            {
+              "match": ":(?!:)",
+              "name": "punctuation.separator.key-value.nasl"
+            },
+            {
+              "include": "#expressions"
+            }
+          ]
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "match": ">>>=|<<=|>>=|\\*\\*=|[-+*/%&|^]=",
+          "name": "keyword.operator.assignment.augmented.nasl"
+        },
+        {
+          "match": ">!<|><",
+          "name": "keyword.operator.substring.nasl"
+        },
+        {
+          "begin": "(=~|!~)\\s*(\")",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.operator.regex.nasl"
+            },
+            "2": {
+              "name": "string.quoted.double.nasl punctuation.definition.string.begin.nasl"
+            }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": {
+              "name": "string.quoted.double.nasl punctuation.definition.string.end.nasl"
+            }
+          },
+          "contentName": "string.quoted.double.nasl string.regexp.nasl",
+          "patterns": [
+            {
+              "include": "#regexp"
+            }
+          ]
+        },
+        {
+          "match": "=~|!~",
+          "name": "keyword.operator.regex.nasl"
+        },
+        {
+          "match": "==|!=|<=|>=",
+          "name": "keyword.operator.comparison.nasl"
+        },
+        {
+          "match": "&&|\\|\\||!",
+          "name": "keyword.operator.logical.nasl"
+        },
+        {
+          "match": ">>>|<<|>>",
+          "name": "keyword.operator.bitwise.shift.nasl"
+        },
+        {
+          "match": "<|>",
+          "name": "keyword.operator.comparison.nasl"
+        },
+        {
+          "match": "\\+\\+|--",
+          "name": "keyword.operator.arithmetic.increment-decrement.nasl"
+        },
+        {
+          "match": "\\*\\*",
+          "name": "keyword.operator.arithmetic.exponent.nasl"
+        },
+        {
+          "match": "[-+*/%]",
+          "name": "keyword.operator.arithmetic.nasl"
+        },
+        {
+          "match": "[&|^~]",
+          "name": "keyword.operator.bitwise.nasl"
+        },
+        {
+          "match": "=",
+          "name": "keyword.operator.assignment.nasl"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "match": "\\b(0[xX])\\h+\\b",
+          "name": "constant.numeric.integer.hexadecimal.nasl",
+          "captures": {
+            "1": {
+              "name": "constant.numeric.base.nasl"
+            }
+          }
+        },
+        {
+          "match": "\\b0[0-7]+\\b",
+          "name": "constant.numeric.integer.octal.nasl"
+        },
+        {
+          "match": "\\b\\d+\\b",
+          "name": "constant.numeric.integer.decimal.nasl"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.single.nasl",
+          "begin": "'",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.nasl"
+            }
+          },
+          "end": "'",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.nasl"
+            }
+          },
+          "patterns": [
+            {
+              "match": "\\\\(?:x\\h{2}|[0-7]{1,3}|[abefnrtv'\"\\\\]|$)",
+              "name": "constant.character.escape.nasl"
+            },
+            {
+              "match": "\\\\.",
+              "name": "invalid.deprecated.unknown-escape.nasl"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.nasl",
+          "begin": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.nasl"
+            }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.nasl"
+            }
+          }
+        }
+      ]
+    },
+    "regexp": {
+      "patterns": [
+        {
+          "match": "\\\\[dDwWsSbB]",
+          "name": "constant.character.character-class.regexp"
+        },
+        {
+          "match": "\\\\.",
+          "name": "constant.character.escape.backslash.regexp"
+        },
+        {
+          "match": "[\\^$]",
+          "name": "keyword.control.anchor.regexp"
+        },
+        {
+          "match": "[*+?]\\??|\\{\\d+(?:,\\d*)?\\}\\??",
+          "name": "keyword.operator.quantifier.regexp"
+        },
+        {
+          "match": "\\|",
+          "name": "keyword.operator.or.regexp"
+        },
+        {
+          "match": "\\(\\?(?:[:=!>]|<[=!])|[()]",
+          "name": "punctuation.definition.group.regexp"
+        },
+        {
+          "match": "\\[\\^?\\]?(?:[^\\]\\\\\"]|\\\\.)*\\]",
+          "name": "constant.other.character-class.set.regexp"
+        },
+        {
+          "match": "\\.",
+          "name": "constant.character.any.regexp"
+        }
+      ]
+    }
+  }
+}
