@@ -1,0 +1,10 @@
+# Everything the extension does not need at runtime. VS Code packages a VSIX from
+# the working tree, so exclusions live here rather than in .gitattributes.
+.gitattributes
+.gitignore
+.vscode/**
+dev/**
+syntaxes/src/**
+test/**
+node_modules/**
+package-lock.json

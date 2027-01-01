@@ -1,0 +1,63 @@
+{
+  "name": "nasl",
+  "displayName": "NASL",
+  "description": "Syntax highlighting for NASL, the Nessus Attack Scripting Language.",
+  "version": "2027.1.0",
+  "publisher": "lanz",
+  "license": "MIT",
+  "author": {
+    "name": "Lance Duvall"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lanz/vscode-nasl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lanz/vscode-nasl/issues"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "nasl",
+    "nessus"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "nasl",
+        "aliases": [
+          "NASL",
+          "nasl"
+        ],
+        "extensions": [
+          ".nasl",
+          ".inc",
+          ".static"
+        ],
+        "firstLine": "^(?:#%NASL_MIN_LEVEL\\b|#TRUSTED\\b|\\s*if\\s*\\(\\s*description\\s*\\))",
+        "configuration": "./language-configuration/nasl.language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "nasl",
+        "scopeName": "source.nasl",
+        "path": "./syntaxes/nasl.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node dev/build_grammars.js",
+    "test": "node dev/build_grammars.js --check && vscode-tmgrammar-test \"test/grammar/syntax_test_*\"",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.6.0",
+    "js-yaml": "^4.1.0",
+    "vscode-tmgrammar-test": "^0.1.3"
+  }
+}
