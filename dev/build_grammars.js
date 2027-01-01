@@ -20,6 +20,12 @@
  *
  * Run:  npm run build            write the JSON grammars
  *       node dev/build_grammars.js --check   fail if they are out of date
+ *
+ * Copyright (C) 2027 Lance Duvall
+ * SPDX-License-Identifier: MIT
+ * Project: <https://github.com/lanz/vscode-nasl>
+ * Licensed under the MIT License.
+ * See LICENSE, or <https://opensource.org/license/mit>.
  */
 
 const fs = require('fs');

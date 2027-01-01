@@ -11,6 +11,12 @@
  * Strings are skipped so that tags inside them (XML in a solution, say) are not
  * taken for structure. As in the grammar, a backslash escapes a double quote
  * except inside a Windows check_type, where it is literal.
+ *
+ * Copyright (C) 2027 Lance Duvall
+ * SPDX-License-Identifier: MIT
+ * Project: <https://github.com/lanz/vscode-nasl>
+ * Licensed under the MIT License.
+ * See LICENSE, or <https://opensource.org/license/mit>.
  */
 
 // tag name -> outline kind; other tags are tracked but not reported
