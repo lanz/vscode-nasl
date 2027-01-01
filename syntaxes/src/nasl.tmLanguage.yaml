@@ -18,6 +18,12 @@
 #   a constructor's parameter list.
 # - object, default, in, of and var are contextual words; the rules for them only
 #   fire where the word can be a keyword.
+#
+# Copyright (C) 2027 Lance Duvall
+# SPDX-License-Identifier: MIT
+# Project: <https://github.com/lanz/vscode-nasl>
+# Licensed under the MIT License.
+# See LICENSE, or <https://opensource.org/license/mit>.
 name: NASL
 scopeName: source.nasl
 
