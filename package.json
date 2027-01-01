@@ -1,7 +1,7 @@
 {
   "name": "nasl",
   "displayName": "NASL",
-  "description": "Syntax highlighting for NASL, the Nessus Attack Scripting Language.",
+  "description": "Syntax highlighting for NASL, the Nessus Attack Scripting Language, and for Nessus compliance audit files.",
   "version": "2027.1.0",
   "publisher": "lanz",
   "license": "MIT",
@@ -23,7 +23,9 @@
   ],
   "keywords": [
     "nasl",
-    "nessus"
+    "nessus",
+    "audit",
+    "compliance"
   ],
   "contributes": {
     "languages": [
@@ -40,6 +42,18 @@
         ],
         "firstLine": "^(?:#%NASL_MIN_LEVEL\\b|#TRUSTED\\b|\\s*if\\s*\\(\\s*description\\s*\\))",
         "configuration": "./language-configuration/nasl.language-configuration.json"
+      },
+      {
+        "id": "tnsaudit",
+        "aliases": [
+          "TNS Audit",
+          "Nessus Audit"
+        ],
+        "extensions": [
+          ".audit"
+        ],
+        "firstLine": "^\\s*<check_type\\s*:",
+        "configuration": "./language-configuration/tnsaudit.language-configuration.json"
       }
     ],
     "grammars": [
@@ -47,6 +61,25 @@
         "language": "nasl",
         "scopeName": "source.nasl",
         "path": "./syntaxes/nasl.tmLanguage.json"
+      },
+      {
+        "language": "tnsaudit",
+        "scopeName": "source.tnsaudit",
+        "path": "./syntaxes/tnsaudit.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.sql": "sql",
+          "meta.embedded.block.shellscript": "shellscript",
+          "meta.embedded.block.xml": "xml"
+        }
+      },
+      {
+        "scopeName": "source.tnsaudit.windows",
+        "path": "./syntaxes/tnsaudit-windows.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.sql": "sql",
+          "meta.embedded.block.shellscript": "shellscript",
+          "meta.embedded.block.xml": "xml"
+        }
       }
     ]
   },

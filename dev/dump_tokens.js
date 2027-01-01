@@ -6,7 +6,7 @@
  * Run:  node dev/dump_tokens.js <file> [first line] [last line]
  *
  * Uses the same engine as VS Code (vscode-textmate with vscode-oniguruma) and the
- * grammars in syntaxes/.
+ * grammars in syntaxes/. The language is picked from the file extension.
  */
 
 const fs = require('fs');
@@ -17,6 +17,8 @@ const oniguruma = require('vscode-oniguruma');
 const REPO = path.join(__dirname, '..');
 const GRAMMARS = {
   'source.nasl': path.join('syntaxes', 'nasl.tmLanguage.json'),
+  'source.tnsaudit': path.join('syntaxes', 'tnsaudit.tmLanguage.json'),
+  'source.tnsaudit.windows': path.join('syntaxes', 'tnsaudit-windows.tmLanguage.json'),
 };
 
 async function registry() {
@@ -52,7 +54,7 @@ function tokenize(grammar, text, visit) {
 
 async function main() {
   const [file, first = 1, last = Infinity] = process.argv.slice(2);
-  const scope = 'source.nasl';
+  const scope = file.endsWith('.audit') ? 'source.tnsaudit' : 'source.nasl';
   const grammar = await tokenizer(scope);
   tokenize(grammar, fs.readFileSync(file, 'utf8'), (n, line, tokens) => {
     if (n < Number(first) || n > Number(last)) return;

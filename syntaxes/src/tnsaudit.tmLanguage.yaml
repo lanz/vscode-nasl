@@ -1,0 +1,427 @@
+# TextMate grammar for Nessus compliance audit (.audit) files.
+#
+# This is the source; VS Code loads syntaxes/tnsaudit.tmLanguage.json and
+# syntaxes/tnsaudit-windows.tmLanguage.json, which dev/build_grammars.js generates
+# from it. {{name}} placeholders are replaced with the entries under `variables`.
+#
+# An audit file looks like XML but is not: blocks are angle-bracket tags whose
+# attributes are written name:"value", and the body of an item is a list of
+# "key : value" lines. Values are quoted strings (which may span lines), bare
+# constants, numbers, [MIN..MAX] ranges, or expressions joined with || and &&.
+#
+# Windows audits write paths with single backslashes ("HKLM\Software\"), and the
+# Windows parser keeps a backslash before a quote as is. Everywhere else \" is an
+# escaped quote. So the body of a <check_type:"Windows"> block is highlighted by
+# the generated source.tnsaudit.windows grammar, which is this one with the
+# `windows` overrides below applied.
+#
+# https://docs.tenable.com/nessus/compliance-checks-reference/
+name: TNS Audit
+scopeName: source.tnsaudit
+
+variables:
+  key: '[A-Za-z_][A-Za-z0-9_]*'
+  # keys whose string value is a regular expression
+  regex_keys: (?:regex|not_regex|expect|not_expect|context|regex_replace|match)
+  # a closing double quote: one not escaped by an odd number of backslashes
+  dq_end: (?<!\\)(?:\\\\)*"
+  # an escape inside a regex
+  re_escape: \\.
+
+# applied to make the Windows grammar
+windows:
+  name: TNS Audit (Windows)
+  scopeName: source.tnsaudit.windows
+  variables:
+    dq_end: '"'
+    re_escape: \\[^"]
+  repository:
+    # already inside one
+    windows-check-type:
+      patterns: []
+    double-quoted-string:
+      name: string.quoted.double.tnsaudit
+      begin: '"'
+      beginCaptures:
+        '0': {name: punctuation.definition.string.begin.tnsaudit}
+      end: '"'
+      endCaptures:
+        '0': {name: punctuation.definition.string.end.tnsaudit}
+      patterns:
+        - include: '#placeholders'
+
+patterns:
+  - include: '#comments'
+  - include: '#windows-check-type'
+  - include: '#tags'
+  - include: '#key-values'
+  - include: '#values'
+
+repository:
+  ###[ COMMENTS ]################################################################
+
+  comments:
+    name: comment.line.number-sign.tnsaudit
+    begin: '#'
+    beginCaptures:
+      '0': {name: punctuation.definition.comment.tnsaudit}
+    end: $
+    patterns:
+      # the <ui_metadata> block that the UI reads lives inside comments
+      - name: meta.tag.tnsaudit
+        match: (<)(/?)({{key}})(>)
+        captures:
+          '1': {name: punctuation.definition.tag.begin.tnsaudit}
+          '2': {name: punctuation.definition.tag.begin.tnsaudit}
+          '3': {name: entity.name.tag.tnsaudit}
+          '4': {name: punctuation.definition.tag.end.tnsaudit}
+
+  ###[ TAGS ]####################################################################
+
+  windows-check-type:
+    patterns:
+      - begin: |-
+          (?x)(<)(check_type)\s*(:)\s*("Windows[^"]*")
+            (?:\s+({{key}})\s*(:)\s*("[^"]*"))?
+            (?:\s+({{key}})\s*(:)\s*("[^"]*"))?
+            \s*(>)
+        beginCaptures:
+          '0': {name: meta.tag.tnsaudit}
+          '1': {name: punctuation.definition.tag.begin.tnsaudit}
+          '2': {name: entity.name.tag.tnsaudit}
+          '3': {name: punctuation.separator.key-value.tnsaudit}
+          '4': {name: string.quoted.double.tnsaudit}
+          '5': {name: entity.other.attribute-name.tnsaudit}
+          '6': {name: punctuation.separator.key-value.tnsaudit}
+          '7': {name: string.quoted.double.tnsaudit}
+          '8': {name: entity.other.attribute-name.tnsaudit}
+          '9': {name: punctuation.separator.key-value.tnsaudit}
+          '10': {name: string.quoted.double.tnsaudit}
+          '11': {name: punctuation.definition.tag.end.tnsaudit}
+        end: (?=</check_type\s*>)
+        patterns:
+          - include: source.tnsaudit.windows
+
+  tags:
+    patterns:
+      - name: meta.tag.tnsaudit
+        match: (<)(/)({{key}})\s*(>)
+        captures:
+          '1': {name: punctuation.definition.tag.begin.tnsaudit}
+          '2': {name: punctuation.definition.tag.begin.tnsaudit}
+          '3': {name: entity.name.tag.tnsaudit}
+          '4': {name: punctuation.definition.tag.end.tnsaudit}
+      - name: meta.tag.tnsaudit
+        begin: (<)({{key}})
+        beginCaptures:
+          '1': {name: punctuation.definition.tag.begin.tnsaudit}
+          '2': {name: entity.name.tag.tnsaudit}
+        # an unterminated tag must not swallow the rest of the file
+        end: (/?>)|(?=[^\s\w:"'.-])|$
+        endCaptures:
+          '1': {name: punctuation.definition.tag.end.tnsaudit}
+        patterns:
+          # the tag's own value, as in <check_type:"Windows"> or <group_policy: "Name">,
+          # and unquoted values, as in mdm_type:AIRWATCH
+          - match: (:)\s*([A-Za-z_][\w.-]*)
+            captures:
+              '1': {name: punctuation.separator.key-value.tnsaudit}
+              '2': {name: string.unquoted.tnsaudit}
+          - match: ':'
+            name: punctuation.separator.key-value.tnsaudit
+          - match: '{{key}}'
+            name: entity.other.attribute-name.tnsaudit
+          - include: '#strings'
+
+  ###[ KEY : VALUE ]#############################################################
+
+  key-values:
+    patterns:
+      # reference : "800-53|AC-2,CSF|PR.AC-1"
+      - begin: ^\s*(reference)\s*(:)
+        beginCaptures:
+          '1': {name: support.type.property-name.tnsaudit}
+          '2': {name: punctuation.separator.key-value.tnsaudit}
+        end: $
+        contentName: meta.mapping.value.tnsaudit
+        patterns:
+          - include: '#reference-string'
+          - include: '#values'
+      - begin: ^\s*({{regex_keys}})\s*(:)
+        beginCaptures:
+          '1': {name: support.type.property-name.tnsaudit}
+          '2': {name: punctuation.separator.key-value.tnsaudit}
+        end: $
+        contentName: meta.mapping.value.tnsaudit
+        patterns:
+          - include: '#regex-strings'
+          - include: '#values'
+      - begin: ^\s*(sql_request)\s*(:)
+        beginCaptures:
+          '1': {name: support.type.property-name.tnsaudit}
+          '2': {name: punctuation.separator.key-value.tnsaudit}
+        end: $
+        contentName: meta.mapping.value.tnsaudit
+        patterns:
+          - begin: '"'
+            beginCaptures:
+              '0': {name: string.quoted.double.tnsaudit punctuation.definition.string.begin.tnsaudit}
+            end: '{{dq_end}}'
+            endCaptures:
+              '0': {name: string.quoted.double.tnsaudit punctuation.definition.string.end.tnsaudit}
+            contentName: string.quoted.double.tnsaudit meta.embedded.block.sql
+            patterns:
+              - include: '#sql'
+          - include: '#values'
+      - begin: ^\s*(cmd)\s*(:)
+        beginCaptures:
+          '1': {name: support.type.property-name.tnsaudit}
+          '2': {name: punctuation.separator.key-value.tnsaudit}
+        end: $
+        contentName: meta.mapping.value.tnsaudit
+        patterns:
+          - begin: '"'
+            beginCaptures:
+              '0': {name: string.quoted.double.tnsaudit punctuation.definition.string.begin.tnsaudit}
+            end: '{{dq_end}}'
+            endCaptures:
+              '0': {name: string.quoted.double.tnsaudit punctuation.definition.string.end.tnsaudit}
+            contentName: string.quoted.double.tnsaudit meta.embedded.block.shellscript
+            patterns:
+              - include: '#shell'
+          - include: '#values'
+      - begin: ^\s*(xsl_stmt)\s*(:)
+        beginCaptures:
+          '1': {name: support.type.property-name.tnsaudit}
+          '2': {name: punctuation.separator.key-value.tnsaudit}
+        end: $
+        contentName: meta.mapping.value.tnsaudit
+        patterns:
+          - begin: '"'
+            beginCaptures:
+              '0': {name: string.quoted.double.tnsaudit punctuation.definition.string.begin.tnsaudit}
+            end: '{{dq_end}}'
+            endCaptures:
+              '0': {name: string.quoted.double.tnsaudit punctuation.definition.string.end.tnsaudit}
+            contentName: string.quoted.double.tnsaudit meta.embedded.block.xml
+            patterns:
+              - include: '#xml'
+          - include: '#values'
+      - begin: ^\s*({{key}})\s*(:)
+        beginCaptures:
+          '1': {name: support.type.property-name.tnsaudit}
+          '2': {name: punctuation.separator.key-value.tnsaudit}
+        end: $
+        contentName: meta.mapping.value.tnsaudit
+        patterns:
+          - include: '#values'
+
+  values:
+    patterns:
+      # sql_expect : regex:".+", "x"
+      - begin: \b(regex)(:)(")
+        beginCaptures:
+          '1': {name: keyword.other.regex.tnsaudit}
+          '2': {name: punctuation.separator.key-value.tnsaudit}
+          '3': {name: string.quoted.double.tnsaudit punctuation.definition.string.begin.tnsaudit}
+        end: '{{dq_end}}'
+        endCaptures:
+          '0': {name: string.quoted.double.tnsaudit punctuation.definition.string.end.tnsaudit}
+        contentName: string.quoted.double.tnsaudit string.regexp.tnsaudit
+        patterns:
+          - include: '#regexp'
+      - include: '#strings'
+      - include: '#placeholders'
+      - name: meta.range.tnsaudit
+        match: (\[)\s*([^\].\s]+)\s*(\.\.)\s*([^\]\s]+)\s*(\])
+        captures:
+          '1': {name: punctuation.section.brackets.begin.tnsaudit}
+          '2': {name: constant.numeric.range.tnsaudit}
+          '3': {name: punctuation.separator.range.tnsaudit}
+          '4': {name: constant.numeric.range.tnsaudit}
+          '5': {name: punctuation.section.brackets.end.tnsaudit}
+      - match: -?\b(?:0[xX]\h+|\d+)\b
+        name: constant.numeric.tnsaudit
+      - match: \|\||&&
+        name: keyword.operator.logical.tnsaudit
+      - match: '[|&]'
+        name: keyword.operator.bitwise.tnsaudit
+      - match: \b(?:YES|NO|NULL|MIN|MAX)\b
+        name: constant.language.tnsaudit
+      - match: \b[A-Z][A-Z0-9_]*\b
+        name: support.constant.tnsaudit
+      - match: ','
+        name: punctuation.separator.sequence.tnsaudit
+      - match: '[()]'
+        name: punctuation.section.parens.tnsaudit
+
+  ###[ STRINGS ]#################################################################
+
+  strings:
+    patterns:
+      - include: '#double-quoted-string'
+      - include: '#single-quoted-string'
+
+  double-quoted-string:
+    name: string.quoted.double.tnsaudit
+    begin: '"'
+    beginCaptures:
+      '0': {name: punctuation.definition.string.begin.tnsaudit}
+    end: '"'
+    endCaptures:
+      '0': {name: punctuation.definition.string.end.tnsaudit}
+    patterns:
+      - include: '#string-escapes'
+      - include: '#placeholders'
+
+  single-quoted-string:
+    name: string.quoted.single.tnsaudit
+    begin: "'"
+    beginCaptures:
+      '0': {name: punctuation.definition.string.begin.tnsaudit}
+    end: "'"
+    endCaptures:
+      '0': {name: punctuation.definition.string.end.tnsaudit}
+    patterns:
+      - include: '#string-escapes'
+      - include: '#placeholders'
+
+  string-escapes:
+    match: \\.
+    name: constant.character.escape.tnsaudit
+
+  # regex : "...", expect : '...'
+  regex-strings:
+    patterns:
+      - begin: '"'
+        beginCaptures:
+          '0': {name: string.quoted.double.tnsaudit punctuation.definition.string.begin.tnsaudit}
+        end: '{{dq_end}}'
+        endCaptures:
+          '0': {name: string.quoted.double.tnsaudit punctuation.definition.string.end.tnsaudit}
+        contentName: string.quoted.double.tnsaudit string.regexp.tnsaudit
+        patterns:
+          - include: '#regexp'
+      - begin: "'"
+        beginCaptures:
+          '0': {name: string.quoted.single.tnsaudit punctuation.definition.string.begin.tnsaudit}
+        end: (?<!\\)(?:\\\\)*'
+        endCaptures:
+          '0': {name: string.quoted.single.tnsaudit punctuation.definition.string.end.tnsaudit}
+        contentName: string.quoted.single.tnsaudit string.regexp.tnsaudit
+        patterns:
+          - include: '#regexp'
+
+  # reference : "800-53|AC-2,CSF|PR.AC-1"
+  reference-string:
+    name: string.quoted.double.tnsaudit
+    begin: '"'
+    beginCaptures:
+      '0': {name: punctuation.definition.string.begin.tnsaudit}
+    end: '"'
+    endCaptures:
+      '0': {name: punctuation.definition.string.end.tnsaudit}
+    contentName: meta.reference.tnsaudit
+    patterns:
+      - match: ([^|,"]+)(\|)([^,"]*)
+        captures:
+          '1': {name: entity.name.label.framework.tnsaudit}
+          '2': {name: punctuation.separator.tnsaudit}
+          '3': {name: constant.other.control-id.tnsaudit}
+      - match: ','
+        name: punctuation.separator.sequence.tnsaudit
+
+  ###[ PLACEHOLDERS ]############################################################
+
+  # @VARIABLE@, replaced from the <variables> section of <ui_metadata>
+  placeholders:
+    name: variable.other.placeholder.tnsaudit
+    match: (@)[A-Za-z_][A-Za-z0-9_]*(@)
+    captures:
+      '1': {name: punctuation.definition.variable.begin.tnsaudit}
+      '2': {name: punctuation.definition.variable.end.tnsaudit}
+
+  ###[ EMBEDDED LANGUAGES ]#####################################################
+
+  # cmd, sql_request and xsl_stmt values are highlighted with single-token rules
+  # rather than VS Code's shell, SQL and XML grammars. A TextMate grammar cannot
+  # stop an embedded grammar at the closing quote of the audit string, so a quote
+  # or $( left open in a command would run on to the end of the file.
+
+  shell:
+    patterns:
+      - match: '{{re_escape}}'
+        name: constant.character.escape.shell
+      - match: \'[^'"\n]*'
+        name: string.quoted.single.shell
+      - match: \$\{[^}"\n]*\}|\$[A-Za-z_][A-Za-z0-9_]*|\$[0-9@#?$!*-]
+        name: variable.other.shell
+      - match: \$\(|`
+        name: punctuation.section.subshell.shell
+      - match: \b(?:if|then|else|elif|fi|for|in|do|done|while|until|case|esac|function|return|exit)\b
+        name: keyword.control.shell
+      - match: \|\||&&|[|;&]|[0-9]?>>?|<
+        name: keyword.operator.shell
+      - match: (?<=\s)--?[A-Za-z][\w-]*
+        name: constant.other.option.shell
+      - include: '#placeholders'
+
+  sql:
+    patterns:
+      - match: '{{re_escape}}'
+        name: constant.character.escape.sql
+      - match: \'[^'"\n]*'
+        name: string.quoted.single.sql
+      - match: (?i)\b(?:select|from|where|and|or|not|in|is|null|like|between|exists|join|left|right|inner|outer|cross|full|on|using|group|by|order|having|as|distinct|union|all|case|when|then|else|end|limit|top|with|asc|desc|insert|update|delete|into|values|set)\b
+        name: keyword.other.sql
+      - match: (?i)\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\()
+        name: support.function.sql
+      - match: -?\b\d+(?:\.\d+)?\b
+        name: constant.numeric.sql
+      - match: <>|!=|<=|>=|=|<|>|\|\|
+        name: keyword.operator.sql
+      - include: '#placeholders'
+
+  xml:
+    patterns:
+      - match: '{{re_escape}}'
+        name: constant.character.escape.xml
+      - match: (</?)([A-Za-z_][\w:.-]*)
+        captures:
+          '1': {name: punctuation.definition.tag.begin.xml}
+          '2': {name: entity.name.tag.xml}
+      - match: /?>
+        name: punctuation.definition.tag.end.xml
+      - match: \b([A-Za-z_][\w:.-]*)(=)
+        captures:
+          '1': {name: entity.other.attribute-name.xml}
+          '2': {name: punctuation.separator.key-value.xml}
+      - match: \'[^'"\n]*'
+        name: string.quoted.single.xml
+      - include: '#placeholders'
+
+  ###[ REGULAR EXPRESSIONS ]#####################################################
+
+  # The contents of a regex. Groups and classes are matched as single tokens
+  # rather than begin/end rules, so an unbalanced "(" in a pattern can never run
+  # past the closing quote. {{re_escape}} is any backslash pair outside Windows
+  # blocks; inside them a backslash before a quote is literal, so it is not one.
+  regexp:
+    patterns:
+      - match: \\[dDwWsSbB]
+        name: constant.character.character-class.regexp
+      - match: '{{re_escape}}'
+        name: constant.character.escape.backslash.regexp
+      - match: '[\^$]'
+        name: keyword.control.anchor.regexp
+      - match: '[*+?]\??|\{\d+(?:,\d*)?\}\??'
+        name: keyword.operator.quantifier.regexp
+      - match: \|
+        name: keyword.operator.or.regexp
+      - match: \(\?(?:[:=!>]|<[=!])|[()]
+        name: punctuation.definition.group.regexp
+      - match: \[\^?\]?(?:[^\]\\"']|{{re_escape}})*\]
+        name: constant.other.character-class.set.regexp
+      - match: \.
+        name: constant.character.any.regexp
+      - include: '#placeholders'
