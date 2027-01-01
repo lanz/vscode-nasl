@@ -2,7 +2,7 @@
   "name": "nasl",
   "displayName": "NASL",
   "description": "Syntax highlighting, outline and snippets for NASL, the Nessus Attack Scripting Language, and for Nessus compliance audit files.",
-  "version": "2027.1.0",
+  "version": "1.0.0",
   "publisher": "lanz",
   "license": "MIT",
   "author": {
