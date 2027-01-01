@@ -1,9 +1,8 @@
 # Change Log
 
-## 2027.1.0
+## 1.0.0
 
-First release, numbered to match the Sublime Text package its grammars are
-ported from.
+First release.
 
 - Syntax highlighting for NASL and for Nessus compliance audit files
 - Outline and Go to Symbol for both
