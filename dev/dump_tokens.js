@@ -7,6 +7,12 @@
  *
  * Uses the same engine as VS Code (vscode-textmate with vscode-oniguruma) and the
  * grammars in syntaxes/. The language is picked from the file extension.
+ *
+ * Copyright (C) 2027 Lance Duvall
+ * SPDX-License-Identifier: MIT
+ * Project: <https://github.com/lanz/vscode-nasl>
+ * Licensed under the MIT License.
+ * See LICENSE, or <https://opensource.org/license/mit>.
  */
 
 const fs = require('fs');

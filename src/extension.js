@@ -7,6 +7,12 @@
  * (see package.json). VS Code builds the outline from a DocumentSymbolProvider,
  * not from grammar scopes, so the symbols come from the small scanners in
  * nasl-symbols.js and audit-symbols.js.
+ *
+ * Copyright (C) 2027 Lance Duvall
+ * SPDX-License-Identifier: MIT
+ * Project: <https://github.com/lanz/vscode-nasl>
+ * Licensed under the MIT License.
+ * See LICENSE, or <https://opensource.org/license/mit>.
  */
 
 const vscode = require('vscode');

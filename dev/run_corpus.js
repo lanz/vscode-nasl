@@ -18,6 +18,12 @@
  *
  * A failure points at the first place the grammar's state went wrong. Files over
  * 4 MB or with NUL bytes (binary blobs) are skipped.
+ *
+ * Copyright (C) 2027 Lance Duvall
+ * SPDX-License-Identifier: MIT
+ * Project: <https://github.com/lanz/vscode-nasl>
+ * Licensed under the MIT License.
+ * See LICENSE, or <https://opensource.org/license/mit>.
  */
 
 const fs = require('fs');

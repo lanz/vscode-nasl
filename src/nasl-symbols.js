@@ -13,6 +13,12 @@
  *
  * Each symbol spans from its keyword to its closing brace. Anonymous functions
  * and plain blocks are tracked for brace matching but not reported.
+ *
+ * Copyright (C) 2027 Lance Duvall
+ * SPDX-License-Identifier: MIT
+ * Project: <https://github.com/lanz/vscode-nasl>
+ * Licensed under the MIT License.
+ * See LICENSE, or <https://opensource.org/license/mit>.
  */
 
 const IDENT = /[A-Za-z_][A-Za-z0-9_]*/y;
