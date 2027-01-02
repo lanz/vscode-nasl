@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Find the namespaces, objects and functions in NASL source, for the outline.
+ * Find the namespaces, objects, and functions in NASL source, for the outline.
  *
  * This is a small lexer, not a parser: it skips comments and strings, tracks
  * braces, and recognizes the headers that open a named block:

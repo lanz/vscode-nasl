@@ -3,7 +3,7 @@
 /**
  * The extension's only code: outline and Go to Symbol for NASL and audit files.
  *
- * Highlighting, comments, brackets, indentation and snippets are all declarative
+ * Highlighting, comments, brackets, indentation, and snippets are all declarative
  * (see package.json). VS Code builds the outline from a DocumentSymbolProvider,
  * not from grammar scopes, so the symbols come from the small scanners in
  * nasl-symbols.js and audit-symbols.js.

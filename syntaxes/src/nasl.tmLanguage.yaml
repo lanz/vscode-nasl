@@ -11,12 +11,12 @@
 #   time. Double-quoted strings are "impure": the backslash is kept as is and
 #   there is no way to escape a double quote inside one.
 # - "{" opens a block in statement position and an array literal in expression
-#   position, so assignments, return and case labels open an expression rule that
+#   position, so assignments, return, and case labels open an expression rule that
 #   ends before the statement's semicolon.
 # - "name:" is a named argument inside a call, a key inside an array literal, an
 #   inheritance marker after "object Name", and a superclass constructor call after
 #   a constructor's parameter list.
-# - object, default, in, of and var are contextual words; the rules for them only
+# - object, default, in, of, and var are contextual words; the rules for them only
 #   fire where the word can be a keyword.
 #
 # Copyright (C) 2027 Lance Duvall

@@ -4,7 +4,7 @@
  * Find the structure of a Nessus compliance audit file, for the outline.
  *
  * Tags nest: <check_type>, <group_policy>, <if>, <condition>, <then>, <else>,
- * and the checks themselves, <custom_item>, <item> and <report>. A check is named
+ * and the checks themselves, <custom_item>, <item>, and <report>. A check is named
  * after its description (or, for <item>, its name), so the outline reads like the
  * list of checks a scan reports.
  *

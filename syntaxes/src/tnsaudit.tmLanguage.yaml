@@ -349,8 +349,8 @@ repository:
 
   ###[ EMBEDDED LANGUAGES ]#####################################################
 
-  # cmd, sql_request and xsl_stmt values are highlighted with single-token rules
-  # rather than VS Code's shell, SQL and XML grammars. A TextMate grammar cannot
+  # cmd, sql_request, and xsl_stmt values are highlighted with single-token rules
+  # rather than VS Code's shell, SQL, and XML grammars. A TextMate grammar cannot
   # stop an embedded grammar at the closing quote of the audit string, so a quote
   # or $( left open in a command would run on to the end of the file.
 

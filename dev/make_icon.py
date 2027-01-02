@@ -1,6 +1,6 @@
 """Draw the extension icon.
 
-The icon is a shell prompt: a chevron, the name NASL and a block cursor, in a
+The icon is a shell prompt: a chevron, the name NASL, and a block cursor, in a
 bold monospace face on a dark rounded square. It reads as "a language you type"
 at a glance, and it stays legible at the 42 pixels the extensions list gives an
 icon.
@@ -8,7 +8,7 @@ icon.
 Three things in it are deliberate.
 
 The colors are Monokai's: its background, white for the name, keyword pink for
-the chevron and function green for the cursor. They are full-strength colors,
+the chevron, and function green for the cursor. They are full-strength colors,
 which is what survives being scaled down.
 
 The cursor is a wide block, not a bar. A thin bar after NASL reads as a fifth
@@ -45,7 +45,7 @@ SCALE = 4
 NAME = "NASL"
 CORNER = 0.16      # of the canvas
 WIDTH = 0.52       # how much of the canvas the name spans
-CENTRE = 0.50      # horizontal centre of the name, leaving room for the chevron
+CENTER = 0.50      # horizontal center of the name, leaving room for the chevron
 
 BACKGROUND = "#272822"
 TEXT = "#F8F8F2"
@@ -100,7 +100,7 @@ def build():
     cap = draw.textbbox((0, 0), "N", font=face)
     height = cap[3] - cap[1]
 
-    left = CENTRE * big - advance * len(NAME) / 2
+    left = CENTER * big - advance * len(NAME) / 2
     top = (big - height) / 2
     bottom = top + height
     x = left
