@@ -15,7 +15,7 @@ Use Sublime Text? You can get [NASL for Sublime Text][sublime], which is also on
 Package Control as **NASL**. The grammars in this extension are ports of that
 package's syntaxes, and the two share their tests.
 
-[sublime]: https://github.com/lanz/sublimetext-nasl
+[sublime]: https://github.com/lanz/sublime-nasl
 
 ## Contents
 
