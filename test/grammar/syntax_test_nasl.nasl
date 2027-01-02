@@ -344,6 +344,15 @@ namespace lib {
 }
 //<- meta.namespace.nasl punctuation.section.block.end.nasl
 
+namespace outer::inner {
+//<- meta.namespace.nasl storage.type.namespace.nasl
+//        ^^^^^^^^^^^^ entity.name.namespace.nasl
+//                     ^ meta.namespace.nasl punctuation.section.block.begin.nasl
+  function step() {}
+//         ^^^^ entity.name.function.nasl
+}
+//<- meta.namespace.nasl punctuation.section.block.end.nasl
+
 r = abc::inner::collect_example_items();
 //  ^^^ variable.namespace.nasl
 //     ^^ punctuation.accessor.double-colon.nasl
