@@ -12,8 +12,7 @@ positions. The audit grammar handles the tag-and-`key : value` structure of
 `.audit` files, including the different quoting rules inside Windows checks.
 
 Use Sublime Text? You can get [NASL for Sublime Text][sublime], which is also on
-Package Control as **NASL**. The grammars in this extension are ports of that
-package's syntaxes, and the two share their tests.
+Package Control as **NASL**.
 
 [sublime]: https://github.com/lanz/sublime-nasl
 
@@ -48,8 +47,7 @@ set it in your settings:
 
 ## Requirements
 
-Visual Studio Code 1.75 or later. The extension has no dependencies and doesn't
-need Nessus or any other Tenable software.
+Visual Studio Code 1.75 or later.
 
 ## Installation
 
@@ -308,17 +306,12 @@ line above it, in the same format as Sublime Text syntax tests.
 - `python dev/make_icon.py` redraws `images/icon.png`. It needs Pillow; nothing
   else does.
 
-If you change a grammar, please make the same change in
-[NASL for Sublime Text][sublime]. These grammars are ports of its syntaxes, and the
-two projects keep their tests and builtin lists in step.
-
 ## Issues
 
 Report bugs and requests at
 [github.com/lanz/vscode-nasl/issues](https://github.com/lanz/vscode-nasl/issues).
 A few lines that highlight wrongly, with the scope you expected (from *Inspect
-Editor Tokens and Scopes*), make a bug easy to fix. Don't paste code you aren't
-allowed to share; a minimal reproduction is better anyway.
+Editor Tokens and Scopes*), make a bug easy to fix.
 
 ## License
 
